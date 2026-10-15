@@ -1,29 +1,20 @@
 # Secure Encrypted Chat System
 
-A Python client-server chat application with a Tkinter interface. The project combines TCP socket programming, encrypted messaging, authentication, encrypted file transfer, and basic spam/phishing detection.
+A Python client-server chat application with a Tkinter interface. The project combines TCP socket programming, authenticated encrypted messaging, user authentication, encrypted file transfer, and basic spam/phishing detection.
 
 ## Features
 
-- AES-based encrypted messaging
+- AES-256-GCM encrypted and authenticated messages with a fresh nonce per frame
+- Safe JSON message serialization (received data is never deserialized as executable Python objects)
+- Authenticated encrypted file transfer with sanitized file names
 - Client-server communication over TCP sockets
-- User authentication
-- Encrypted file transfer
-- Multiple-client support
-- Spam detection
-- Phishing-keyword detection
+- User authentication and multiple-client support
+- Spam and phishing-keyword detection
 - Tkinter graphical interface
-
-## Technologies
-
-- Python 3
-- TCP sockets
-- AES encryption
-- Tkinter
-- Pickle-based message serialization
 
 ## Requirements
 
-Install the dependencies listed in `requirements.txt`:
+Install Python 3 and the dependencies listed in `requirements.txt`:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -31,37 +22,43 @@ python -m pip install -r requirements.txt
 
 ## Run
 
-Clone the repository and enter its directory:
+Configure a fresh 256-bit session key and the allowed users before starting the server. Keep both values secret and provide the same session key to each client through a secure channel:
+
+```bash
+export CHAT_SESSION_KEY="$(python -c 'import base64,secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())')"
+export CHAT_USERS_JSON='{"analyst":{"password":"choose-a-strong-password","avatar":"🛡️"}}'
+```
+
+PowerShell users can set the equivalent values with `$env:CHAT_SESSION_KEY` and `$env:CHAT_USERS_JSON`.
 
 ```bash
 git clone https://github.com/hassanali-30/secure-encrypted-chat-system.git
 cd secure-encrypted-chat-system
-```
-
-Start the server:
-
-```bash
-python3 project.py server
+python project.py server
 ```
 
 Start a client in another terminal:
 
 ```bash
-python3 project.py client
+python project.py client
 ```
 
-Use `python` instead of `python3` on Windows if that is the command configured for Python 3.
+## Test
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Project Structure
 
 ```text
 project.py              # Client and server application
+tests/                  # Security and protocol regression tests
 requirements.txt        # Python dependencies
-report/                 # Project report, if present
-screenshots/            # Demonstration images, if present
+project report.pdf      # Original project report
 README.md               # Project documentation
 ```
 
 ## Security Note
 
-This is an educational project. Review key management, authentication, serialization, and transport protections carefully before using it with real or sensitive communications.
+This remains an educational project. AES-GCM now detects altered ciphertext, each encrypted item uses a fresh nonce, and credentials are supplied at runtime instead of being committed. Production deployments should replace the pre-shared session key with authenticated key exchange and store password hashes in a dedicated identity system.
