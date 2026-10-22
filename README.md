@@ -8,6 +8,7 @@ A Python client-server chat application with a Tkinter interface. The project co
 - Safe JSON message serialization (received data is never deserialized as executable Python objects)
 - Authenticated encrypted file transfer with sanitized file names
 - Client-server communication over TCP sockets
+- Server-side idle timeouts for stalled client connections
 - User authentication and multiple-client support
 - Spam and phishing-keyword detection
 - Tkinter graphical interface

@@ -2,6 +2,7 @@ import base64
 import os
 import pickle
 import unittest
+from unittest.mock import Mock
 
 from cryptography.exceptions import InvalidTag
 
@@ -74,6 +75,16 @@ class MessageEncodingTests(unittest.TestCase):
                 os.environ.pop("CHAT_USERS_JSON", None)
             else:
                 os.environ["CHAT_USERS_JSON"] = previous
+
+
+class ConnectionSafetyTests(unittest.TestCase):
+    def test_accepted_clients_receive_an_idle_timeout(self):
+        connection = Mock()
+
+        project.configure_client_socket(connection)
+
+        connection.settimeout.assert_called_once_with(project.CLIENT_TIMEOUT)
+        self.assertGreater(project.CLIENT_TIMEOUT, 0)
 
 
 if __name__ == "__main__":

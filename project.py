@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 PORT = 4444
 NONCE_SIZE = 12
 MAX_FRAME_SIZE = 16 * 1024 * 1024
+CLIENT_TIMEOUT = 300.0
 
 PHISHING_KEYWORDS = [
     "verify your account", "click this link", "urgent login",
@@ -172,6 +173,11 @@ def recv_secure(sock):
     return decrypt_data(data)
 
 
+def configure_client_socket(conn):
+    """Bound idle clients so one stalled connection cannot hold a thread forever."""
+    conn.settimeout(CLIENT_TIMEOUT)
+
+
 def is_spam(user):
     now = time.time()
     last = last_msg_time.get(user, 0)
@@ -246,6 +252,7 @@ def start_server():
     print("🟢 Server running on port", PORT, flush=True)
     while True:
         connection, _ = server.accept()
+        configure_client_socket(connection)
         threading.Thread(target=handle_client, args=(connection,), daemon=True).start()
 
 
