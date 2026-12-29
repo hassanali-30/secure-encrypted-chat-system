@@ -2,7 +2,7 @@ import base64
 import os
 import pickle
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from cryptography.exceptions import InvalidTag
 
@@ -78,6 +78,16 @@ class MessageEncodingTests(unittest.TestCase):
 
 
 class ConnectionSafetyTests(unittest.TestCase):
+    def test_oversized_outbound_frame_is_rejected_before_send(self):
+        connection = Mock()
+        oversized = b"x" * (project.MAX_FRAME_SIZE + 1)
+
+        with patch("project.encrypt_data", return_value=oversized):
+            with self.assertRaisesRegex(ValueError, "maximum frame size"):
+                project.send_secure(connection, b"message")
+
+        connection.sendall.assert_not_called()
+
     def test_accepted_clients_receive_an_idle_timeout(self):
         connection = Mock()
 
