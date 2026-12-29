@@ -147,6 +147,8 @@ def decode_message(data: bytes):
 
 def send_secure(sock, data: bytes):
     encrypted = encrypt_data(data)
+    if len(encrypted) > MAX_FRAME_SIZE:
+        raise ValueError("message exceeds maximum frame size")
     sock.sendall(struct.pack("!I", len(encrypted)) + encrypted)
 
 
